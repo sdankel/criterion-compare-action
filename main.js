@@ -317,6 +317,10 @@ function convertToTableObject(results) {
         changesDuration,
         _changesBandwidth,
       ]) => {
+        if (!name || !baseDuration || !changesDuration) {
+          return null;
+        }
+
         changesFactor = Number(changesFactor);
         baseFactor = Number(baseFactor);
 
@@ -336,7 +340,8 @@ function convertToTableObject(results) {
           difference,
         };
       }
-    );
+    )
+    .filter(Boolean);
 
   return benchResults;
 }
