@@ -14,7 +14,7 @@ async function main() {
     package: core.getInput("package"),
     features: core.getInput("features"),
     defaultFeatures: core.getBooleanInput("defaultFeatures"),
-    updateComment: core.getBooleanInput("updateComment"),    
+    updateComment: core.getBooleanInput("updateComment"),
   };
   core.debug(`Inputs: ${inspect(inputs)}`);
 
@@ -97,7 +97,7 @@ async function main() {
     console.table(resultsAsObject);
   }
 
-  core.debug("Succesfully run!");
+  core.debug("Successful run!");
 }
 
 async function createOrUpdateComment({ inputs, resultsAsMarkdown, contextObj }) {
@@ -187,7 +187,7 @@ function convertToMarkdown(results, commentToken) {
     full prompt                      1.08     46.0±0.90ms        ? B/sec    1.00     42.7±0.79ms        ? B/sec
   */
 
-  let resultLines = results.trimRight().split("\n");
+  let resultLines = results.trimEnd().split("\n");
   let benchResults = resultLines
     .slice(2) // skip headers
     .map((row) => row.split(/\s{2,}/)) // split if 2+ spaces together
@@ -337,6 +337,6 @@ function convertToTableObject(results) {
     await main();
   } catch (e) {
     console.log(e.stack);
-    core.setFailed(`Unhanded error:\n${e}`);
+    core.setFailed(`Unhandled error:\n${e}`);
   }
 })();
