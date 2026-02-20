@@ -147,8 +147,13 @@ async function createOrUpdateComment({ inputs, resultsAsMarkdown, contextObj }) 
 }
 
 function getCommentHash(inputs) {
-  const hash = `${inputs.benchName}${inputs.package}${inputs.features}${inputs.defaultFeatures}`;
-  return `<!-- criterion-compare-action: ${hash} -->`;
+  const parts = [
+    inputs.benchName,
+    inputs.package,
+    inputs.features,
+    inputs.defaultFeatures,
+  ].join("|");
+  return `<!-- criterion-compare-action: ${parts} -->`;
 }
 
 function convertDurToSeconds(dur, units) {
@@ -275,17 +280,18 @@ function convertToMarkdown(results, commentToken) {
     .join("\n");
 
   let shortSha = context.sha.slice(0, 7);
-  return `## Benchmark for ${shortSha}
-  ${commentToken}
-  <details>
-    <summary>Click to view benchmark</summary>
-
-| Test | Base         | PR               | % |
-|------|--------------|------------------|---|
-${benchResults}
-
-  </details>
-  `;
+  return [
+    `## Benchmark for ${shortSha}`,
+    commentToken,
+    "<details>",
+    "<summary>Click to view benchmark</summary>",
+    "",
+    "| Test | Base | PR | % |",
+    "|------|------|------|---|",
+    benchResults,
+    "",
+    "</details>",
+  ].join("\n");
 }
 
 function convertToTableObject(results) {
