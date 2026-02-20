@@ -1,7 +1,7 @@
-const { inspect } = require("util");
-const exec = require("@actions/exec");
-const core = require("@actions/core");
-const github = require("@actions/github");
+import { inspect } from "node:util";
+import * as exec from "@actions/exec";
+import * as core from "@actions/core";
+import * as github from "@actions/github";
 
 const context = github.context;
 
@@ -50,14 +50,14 @@ async function main() {
   await exec.exec(
     "cargo",
     benchCmd.concat(["--", "--save-baseline", "changes"]),
-    options
+    options,
   );
   core.debug("Changes benchmarked");
   const branchName =
     inputs.branchName || context.payload.pull_request?.base?.ref;
   if (!branchName) {
     throw new Error(
-      "No branch name provided and could not determine base branch from pull request context."
+      "No branch name provided and could not determine base branch from pull request context.",
     );
   }
   await exec.exec("git", ["fetch"]);
@@ -66,7 +66,7 @@ async function main() {
   await exec.exec(
     "cargo",
     benchCmd.concat(["--", "--save-baseline", "base"]),
-    options
+    options,
   );
   core.debug("Base benchmarked");
 
@@ -104,7 +104,11 @@ async function main() {
   core.debug("Successful run!");
 }
 
-async function createOrUpdateComment({ inputs, resultsAsMarkdown, contextObj }) {
+async function createOrUpdateComment({
+  inputs,
+  resultsAsMarkdown,
+  contextObj,
+}) {
   // An authenticated instance of `@octokit/rest`
   const octokit = github.getOctokit(inputs.token);
 
@@ -116,7 +120,9 @@ async function createOrUpdateComment({ inputs, resultsAsMarkdown, contextObj }) 
       issue_number: contextObj.number,
     });
     // Find the comment that was created by this action
-    const comment = comments.find(c => c.body.includes(getCommentHash(inputs)));
+    const comment = comments.find((c) =>
+      c.body.includes(getCommentHash(inputs)),
+    );
     // Update the comment if it exists
     if (comment) {
       await octokit.rest.issues.updateComment({
@@ -126,7 +132,7 @@ async function createOrUpdateComment({ inputs, resultsAsMarkdown, contextObj }) 
         body: resultsAsMarkdown,
       });
       core.info(
-        `Updated comment id '${comment.id}' on issue '${contextObj.number}' in '${contextObj.repo}'.`
+        `Updated comment id '${comment.id}' on issue '${contextObj.number}' in '${contextObj.repo}'.`,
       );
       core.setOutput("comment-id", comment.id);
       return;
@@ -141,7 +147,7 @@ async function createOrUpdateComment({ inputs, resultsAsMarkdown, contextObj }) 
     body: resultsAsMarkdown,
   });
   core.info(
-    `Created comment id '${comment.id}' on issue '${contextObj.number}' in '${contextObj.repo}'.`
+    `Created comment id '${comment.id}' on issue '${contextObj.number}' in '${contextObj.repo}'.`,
   );
   core.setOutput("comment-id", comment.id);
 }
@@ -226,11 +232,11 @@ function convertToMarkdown(results, commentToken) {
           let changesUnits = changesDurSplit[1].slice(-2);
           let changesDurSecs = convertDurToSeconds(
             changesDurSplit[0],
-            changesUnits
+            changesUnits,
           );
           let changesErrorSecs = convertDurToSeconds(
             changesDurSplit[1].slice(0, -2),
-            changesUnits
+            changesUnits,
           );
 
           let baseDurSplit = baseDuration.split("±");
@@ -238,7 +244,7 @@ function convertToMarkdown(results, commentToken) {
           let baseDurSecs = convertDurToSeconds(baseDurSplit[0], baseUnits);
           let baseErrorSecs = convertDurToSeconds(
             baseDurSplit[1].slice(0, -2),
-            baseUnits
+            baseUnits,
           );
 
           difference = -(1 - changesDurSecs / baseDurSecs) * 100;
@@ -251,7 +257,7 @@ function convertToMarkdown(results, commentToken) {
               changesDurSecs,
               changesErrorSecs,
               baseDurSecs,
-              baseErrorSecs
+              baseErrorSecs,
             )
           ) {
             if (changesDurSecs < baseDurSecs) {
@@ -275,7 +281,7 @@ function convertToMarkdown(results, commentToken) {
         name = name.replace(/\|/g, "\\|");
 
         return `| ${name} | ${baseDuration} | ${changesDuration} | ${difference} |`;
-      }
+      },
     )
     .join("\n");
 
@@ -339,19 +345,16 @@ function convertToTableObject(results) {
           changesDuration,
           difference,
         };
-      }
+      },
     )
     .filter(Boolean);
 
   return benchResults;
 }
 
-// IIFE to be able to use async/await
-(async () => {
-  try {
-    await main();
-  } catch (e) {
-    console.log(e.stack);
-    core.setFailed(`Unhandled error:\n${e}`);
-  }
-})();
+try {
+  await main();
+} catch (e) {
+  console.log(e.stack);
+  core.setFailed(`Unhandled error:\n${e}`);
+}
