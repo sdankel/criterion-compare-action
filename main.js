@@ -84,7 +84,11 @@ async function main() {
   core.setOutput("stdout", myOutput);
   core.setOutput("stderr", myError);
 
-  const resultsAsMarkdown = convertToMarkdown(myOutput, getCommentHash(inputs));
+  const resultsAsMarkdown = convertToMarkdown(
+    myOutput,
+    getCommentHash(inputs),
+    context.sha,
+  );
 
   const contextObj = { ...context.issue };
 
@@ -152,7 +156,7 @@ async function createOrUpdateComment({
   core.setOutput("comment-id", comment.id);
 }
 
-function getCommentHash(inputs) {
+export function getCommentHash(inputs) {
   const parts = [
     inputs.benchName,
     inputs.package,
@@ -162,7 +166,7 @@ function getCommentHash(inputs) {
   return `<!-- criterion-compare-action: ${parts} -->`;
 }
 
-function convertDurToSeconds(dur, units) {
+export function convertDurToSeconds(dur, units) {
   let seconds;
   switch (units) {
     case "s":
@@ -185,7 +189,7 @@ function convertDurToSeconds(dur, units) {
   return seconds;
 }
 
-function isSignificant(changesDur, changesErr, baseDur, baseErr) {
+export function isSignificant(changesDur, changesErr, baseDur, baseErr) {
   if (changesDur < baseDur) {
     return changesDur + changesErr < baseDur || baseDur - baseErr > changesDur;
   } else {
@@ -193,7 +197,7 @@ function isSignificant(changesDur, changesErr, baseDur, baseErr) {
   }
 }
 
-function convertToMarkdown(results, commentToken) {
+export function convertToMarkdown(results, commentToken, sha) {
   /* Example results:
     group                            base                                   changes
     -----                            ----                                   -------
@@ -285,7 +289,7 @@ function convertToMarkdown(results, commentToken) {
     )
     .join("\n");
 
-  let shortSha = context.sha.slice(0, 7);
+  let shortSha = sha.slice(0, 7);
   return [
     `## Benchmark for ${shortSha}`,
     commentToken,
@@ -300,7 +304,7 @@ function convertToMarkdown(results, commentToken) {
   ].join("\n");
 }
 
-function convertToTableObject(results) {
+export function convertToTableObject(results) {
   /* Example results:
     group                            base                                   changes
     -----                            ----                                   -------
@@ -352,9 +356,12 @@ function convertToTableObject(results) {
   return benchResults;
 }
 
-try {
-  await main();
-} catch (e) {
-  console.log(e.stack);
-  core.setFailed(`Unhandled error:\n${e}`);
+// Only run when executed directly, not when imported for testing
+if (import.meta.url === `file://${process.argv[1]}`) {
+  try {
+    await main();
+  } catch (e) {
+    console.log(e.stack);
+    core.setFailed(`Unhandled error:\n${e}`);
+  }
 }
