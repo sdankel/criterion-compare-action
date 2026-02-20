@@ -53,11 +53,15 @@ async function main() {
     options
   );
   core.debug("Changes benchmarked");
+  const branchName =
+    inputs.branchName || context.payload.pull_request?.base?.ref;
+  if (!branchName) {
+    throw new Error(
+      "No branch name provided and could not determine base branch from pull request context."
+    );
+  }
   await exec.exec("git", ["fetch"]);
-  await exec.exec("git", [
-    "checkout",
-    core.getInput("branchName") || github.base_ref,
-  ]);
+  await exec.exec("git", ["checkout", branchName]);
   core.debug("Checked out to base branch");
   await exec.exec(
     "cargo",
