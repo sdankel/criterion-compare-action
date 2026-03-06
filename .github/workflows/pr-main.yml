@@ -19,4 +19,4 @@ jobs:
       - run: mv dist/index.js dist/index.js.new
       - run: npm ci
       - run: npm run build
-      - run: diff dist/index.js dist/index.js.new
+      - run: cmp dist/index.js dist/index.js.new
